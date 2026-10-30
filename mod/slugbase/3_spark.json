@@ -45,8 +45,8 @@
 
 		"expedition_enabled": false,
 		
-		"select_menu_scene": "Slugcat_WIP_Empty",
-		"select_menu_scene_ascended": "Slugcat_WIP_Empty",
+		"select_menu_scene": "BTW_Slugcat_WIP_Empty",
+		"select_menu_scene_ascended": "BTW_Slugcat_WIP_Empty",
 
 		"world_state": "Red"
 	}
