@@ -29,7 +29,7 @@ public class ArenaDeathTracker
     public static ConditionalWeakTable<AbstractCreature, ArenaDeathTracker> arenaDeathTrackers = new();
     public static bool TryGetTracker(AbstractCreature target, out ArenaDeathTracker deathTracker)
     {
-        deathTracker = null;
+        deathTracker = null!;
         return arenaDeathTrackers.TryGetValue(target, out deathTracker);
     }
     public static ArenaDeathTracker GetTracker(AbstractCreature target)
@@ -82,7 +82,7 @@ public class ArenaDeathTracker
             }
         }
     }
-    public static int GetCustomDeathMessageOfViolence(Creature target, ArenaDeathTracker deathTracker, PhysicalObject owner, Creature.DamageType type, float damage, float stunBonus)
+    public static int GetCustomDeathMessageOfViolence(Creature target, ArenaDeathTracker deathTracker, PhysicalObject? owner, Creature.DamageType type, float damage, float stunBonus)
     {
         if (target == null || target.dead || target.room == null || deathTracker == null) { return 0; }
 
@@ -385,10 +385,10 @@ public static class ArenaDeathTrackerHooks
         }
         orig(killer, target, context);
     }
-    private static void DeathMessage_ChangeContextFromRPC(Action<OnlinePhysicalObject, OnlinePhysicalObject, int> orig, OnlinePhysicalObject killer, OnlinePhysicalObject target, int context)
+    private static void DeathMessage_ChangeContextFromRPC(Action<OnlinePlayer, OnlinePhysicalObject, int> orig, OnlinePlayer killer, OnlinePhysicalObject target, int context)
     {
         if (context != 0
-            && target?.apo is AbstractCreature abstractCreature
+            && target.apo is AbstractCreature abstractCreature
             && ArenaDeathTracker.TryGetTracker(abstractCreature, out var deathTracker))
         {
             BTWPlugin.Log($"[{target}] death context is getting changed to <{deathTracker.deathMessageCustom}> !");

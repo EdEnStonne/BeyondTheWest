@@ -52,21 +52,25 @@ public class BTWPlayerData : AdditionnalTechManager<BTWPlayerData>
                 dangerGraspLastSpecButton = false;
             }
             
-            if (this.dizzy > 0)
+            if (this.dizzy > -BTWFunc.FrameRate * 15)
             {
                 this.dizzy--;
-                player.Blink(5);
-                if (player.Local())
+                if (this.dizzy > 0)
                 {
-                    if (this.dizzy == 0)
+                    player.Blink(5);
+                    if (player.Local())
                     {
-                        player.camoRechargePenalty = 0;
-                    }
-                    else
-                    {
-                        player.camoRechargePenalty = 5;
+                        if (this.dizzy == 0)
+                        {
+                            player.camoRechargePenalty = 0;
+                        }
+                        else
+                        {
+                            player.camoRechargePenalty = 5;
+                        }
                     }
                 }
+                if (dizzy == -BTWFunc.FrameRate * 15) sporecloudsHit.Clear();
             }
             if (this.onlineBlind > 0)
             {
@@ -221,7 +225,7 @@ public static class BTWPlayerDataHooks
         if (!BTWPlayerData.TryGetManager(abstractPlayer, out _))
         {
             BTWPlayerData.AddManager(abstractPlayer);
-            BTWPlugin.Log($"BTWPlayerData created for [{abstractPlayer}] class [{(abstractPlayer.realizedCreature as Player).SlugCatClass}]<{(abstractPlayer.realizedCreature as Player).IsTrailseeker()}><{(abstractPlayer.realizedCreature as Player).IsCore()}><{(abstractPlayer.realizedCreature as Player).IsSpark()}> !");
+            BTWPlugin.Log($"BTWPlayerData created for [{abstractPlayer}] class [{(abstractPlayer.realizedCreature as Player)?.SlugCatClass}]<{(abstractPlayer.realizedCreature as Player)?.IsTrailseeker()}><{(abstractPlayer.realizedCreature as Player)?.IsCore()}><{(abstractPlayer.realizedCreature as Player)?.IsSpark()}> !");
         }
     }
     private static void Player_BTWPlayerData_Init(ILContext il)

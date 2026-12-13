@@ -9,6 +9,10 @@ using RainMeadow.UI.Components;
 using RainMeadow.UI;
 using System.Reflection;
 using BeyondTheWest.ArenaAddition;
+using RainMeadow.UI.Pages;
+using Menu;
+using RainMeadow.UI.Components.Configurables;
+using BeyondTheWest.MeadowCompat.BTWMenu;
 // using BeyondTheWest.MeadowCompat.Gamemodes;
 
 namespace BeyondTheWest.MeadowCompat;
@@ -18,7 +22,7 @@ public class BTWMeadowArenaSettings
     public static ConditionalWeakTable<ArenaMode, BTWMeadowArenaSettings> meadowArenaBTWData = new();
     public static bool TryGetSettings(out BTWMeadowArenaSettings arenaSettings)
     {
-        arenaSettings = null;
+        arenaSettings = null!;
         if (MeadowFunc.IsMeadowArena(out var arenaOnlineGameMode) 
             && meadowArenaBTWData.TryGetValue(arenaOnlineGameMode, out arenaSettings))
         {
@@ -26,7 +30,7 @@ public class BTWMeadowArenaSettings
         }
         return false;
     }
-    public static BTWMeadowArenaSettings GetSettings()
+    public static BTWMeadowArenaSettings? GetSettings()
     {
         TryGetSettings(out BTWMeadowArenaSettings arenaSettings);
         return arenaSettings;
@@ -44,18 +48,17 @@ public class BTWMeadowArenaSettings
 
     public BTWMeadowArenaSettings(ArenaMode arena) { this.arena = arena; }
     public ArenaMode arena;
-    // public ArenaStockClientSettings arenaStockClientSettings;
 
     // TrailSeeker
     public bool Trailseeker_EveryoneCanPoleTech = BTWRemix.MeadowEveryoneCanPoleTech.Value;
     // public int Trailseeker_PoleClimbBonus = BTWRemix.MeadowTrailseekerPoleClimbBonus.Value;
     // public int Trailseeker_MaxWallClimb = BTWRemix.MeadowTrailseekerMaxWallClimb.Value;
-    public int Trailseeker_WallGripTimer = BTWRemix.MeadowTrailseekerWallGripTimer.Value;
+    // public int Trailseeker_WallGripTimer = BTWRemix.MeadowTrailseekerWallGripTimer.Value;
 
     // Core
     // public int Core_RegenEnergy = BTWRemix.MeadowCoreRegenEnergy.Value;
     // public int Core_MaxEnergy = BTWRemix.MeadowCoreMaxEnergy.Value;
-    public int Core_MaxLeap = BTWRemix.MeadowCoreMaxLeap.Value;
+    // public int Core_MaxLeap = BTWRemix.MeadowCoreMaxLeap.Value;
     // public int Core_AntiGravityCent = BTWRemix.MeadowCoreAntiGravityCent.Value;
     // public int Core_OxygenEnergyUsage = BTWRemix.MeadowCoreOxygenEnergyUsage.Value;
     public bool Core_Shockwave = BTWRemix.MeadowCoreShockwave.Value;
@@ -65,7 +68,7 @@ public class BTWMeadowArenaSettings
     // public int Spark_MaxCharge = BTWRemix.MeadowSparkMaxCharge.Value;
     // public int Spark_AdditionnalOvercharge = BTWRemix.MeadowSparkAdditionnalOvercharge.Value;
     // public int Spark_ChargeRegenerationMult = BTWRemix.MeadowSparkChargeRegenerationMult.Value;
-    public int Spark_MaxElectricBounce = BTWRemix.MeadowSparkMaxElectricBounce.Value;
+    // public int Spark_MaxElectricBounce = BTWRemix.MeadowSparkMaxElectricBounce.Value;
     public bool Spark_DoDischargeDamage = BTWRemix.MeadowSparkDoDischargeDamage.Value;
     public bool Spark_RiskyOvercharge = BTWRemix.MeadowSparkRiskyOvercharge.Value;
     public bool Spark_DeadlyOvercharge = BTWRemix.MeadowSparkDeadlyOvercharge.Value;
@@ -86,18 +89,26 @@ public class BTWMeadowArenaSettings
     // Arena Bonus
     public bool ArenaBonus_InstantDeath = BTWRemix.MeadowArenaInstantDeath.Value;
     public bool ArenaBonus_ExtraItemUses = BTWRemix.MeadowArenaExtraItemUses.Value;
+    public bool ArenaBonus_DarkFlash = BTWRemix.MeadowArenaDarkFlash.Value;
 }
 public static class BTWMeadowArenaSettingsHooks
 {
+    private static readonly ConditionalWeakTable<ExternalArenaGameMode, BTWArenaTab> btwArenaTabTable = new();
+    private static readonly ConditionalWeakTable<ExternalArenaGameMode, TabContainer.Tab> btwArenaTabContainerTable = new();
     public static void ApplyHooks()
     {
         try
         {
+            OnlineSettingConfigurable.SettingsConfigData.AddNewGetAttributeOwnerFunction(BTWMeadowArenaSettings.GetSettings);
+            
             ArenaDataHook();
-            new Hook(typeof(OnlineSlugcatAbilitiesInterface).GetMethod(nameof(OnlineSlugcatAbilitiesInterface.AddAllSettings)), OnlineSlugcatAbilitiesInterface_AddAllSettings);
-            new Hook(typeof(ArenaMode).GetConstructor(new[] { typeof(Lobby) }), ArenaMode_AddData);
+            new Hook(typeof(OnlineSlugcatAbilitiesInterface).GetMethod(nameof(OnlineSlugcatAbilitiesInterface.AddAllSettings)), OnlineSlugcatAbilitiesInterface_AddSlugcatSettings);
+            // new Hook(typeof(ArenaMainLobbyPage).GetConstructor([typeof(Menu.Menu), typeof(MenuObject), typeof(Vector2), typeof(string), typeof(int)]), ArenaMainLobbyPage_AddBTWSettings);
+            new Hook(typeof(ExternalArenaGameMode).GetMethod(nameof(ExternalArenaGameMode.OnUIEnabled)), ExternalArenaGameMode_OnUIEnabled_AddBTWSettings);
+            new Hook(typeof(ExternalArenaGameMode).GetMethod(nameof(ExternalArenaGameMode.OnUIDisabled)), ExternalArenaGameMode_OnUIDisabled_RemoveBTWSettings);
+            new Hook(typeof(ExternalArenaGameMode).GetMethod(nameof(ExternalArenaGameMode.OnUIShutDown)), ExternalArenaGameMode_OnUIShutDown_RemoveBTWSettings);
+            new Hook(typeof(ArenaMode).GetConstructor([typeof(Lobby)]), ArenaMode_AddData);
             // new Hook(typeof(ArenaMode).GetMethod(nameof(ArenaMode.AddClientData)), ArenaMode_AddClientData);
-            new Hook(typeof(RainMeadow.UI.Pages.ArenaMainLobbyPage).GetMethod("ShouldOpenSlugcatAbilitiesTab"), ArenaMainLobbyPage_ShouldOpenSlugcatAbilitiesTab);
             new Hook(typeof(ArenaOnlineLobbyMenu).GetMethod(nameof(ArenaOnlineLobbyMenu.ShutDownProcess)), ArenaMode_SaveData);
             On.Creature.Violence += Player_InstantDeath;
         }
@@ -115,7 +126,7 @@ public static class BTWMeadowArenaSettingsHooks
             && !player.dead
             && BTWMeadowArenaSettings.TryGetSettings(out var settings)
             && settings.ArenaBonus_InstantDeath
-            && !(ArenaShield.TryGetShield(player, out var shield) && shield.Shielding)
+            // && !(ArenaShield.TryGetShield(player, out var shield) && shield.Shielding)
             && !player.room.updateList.Exists(x => x is ArenaForcedDeath death && death.target == player))
         {
             ArenaForcedDeath arenaForcedDeath = new(self.abstractCreature, 10, true, player.killTag);
@@ -144,20 +155,59 @@ public static class BTWMeadowArenaSettingsHooks
         }
         BTWPlugin.Log("Meadow BTW Arena Data ends");
     }
-    private static void OnlineSlugcatAbilitiesInterface_AddAllSettings(Action<OnlineSlugcatAbilitiesInterface, string> orig, OnlineSlugcatAbilitiesInterface self, string painCatName)
+    private static void OnlineSlugcatAbilitiesInterface_AddSlugcatSettings(Action<OnlineSlugcatAbilitiesInterface, string> orig, OnlineSlugcatAbilitiesInterface self, string painCatName)
     {
         orig(self, painCatName);
-        BTWMenu.BTWEssentialSettingsPage essentialSettingsPage = new(self.menu, self, new Vector2(0f, 30f), 300f);
+        BTWEssentialSettingsPage essentialSettingsPage = new(self.menu, self);
         self.AddSettingsTab(essentialSettingsPage, "BTWESSSETTINGS");
-        // BTWMenu.BTWAdditionalSettingsPage additionalSettingsPage = new(self.menu, self, new Vector2(0f, 28.5f), 300f);
-        // self.AddSettingsTab(additionalSettingsPage, "BTWADDSETTINGS");
-        BTWMenu.BTWArenaSettingsPage arenaSettingsPage = new(self.menu, self, new Vector2(0f, 27f), 300f);
-        self.AddSettingsTab(arenaSettingsPage, "BTWARESETTINGS");
+    }
+    private static void ExternalArenaGameMode_OnUIEnabled_AddBTWSettings(Action<ExternalArenaGameMode, ArenaOnlineLobbyMenu> orig, ExternalArenaGameMode self, ArenaOnlineLobbyMenu menu)
+    {
+        orig(self, menu);
+        TabContainer.Tab BTWTab = new(menu, menu.arenaMainLobbyPage.tabContainer);
+
+        BTWArenaTab bTWArenaTab = new(
+            BTWTab.menu, 
+            BTWTab, 
+            Vector2.zero, 
+            menu.arenaMainLobbyPage.tabContainer.size
+        );
+        btwArenaTabTable.Remove(self);
+        btwArenaTabContainerTable.Remove(self);
+        btwArenaTabTable.Add(self, bTWArenaTab);
+        btwArenaTabContainerTable.Add(self, BTWTab);
+
+        BTWTab.AddObjects(bTWArenaTab);
+        menu.arenaMainLobbyPage.tabContainer.AddTab(
+            BTWTab,
+            menu.Translate("BTW Settings")
+        );
+    }
+    private static void ExternalArenaGameMode_OnUIDisabled_RemoveBTWSettings(Action<ExternalArenaGameMode, ArenaOnlineLobbyMenu> orig, ExternalArenaGameMode self, ArenaOnlineLobbyMenu menu)
+    {
+        orig(self, menu);
+        if (btwArenaTabTable.TryGetValue(self, out var bTWArenaTab))
+        {
+            bTWArenaTab.OnShutdown();
+        }
+        if (btwArenaTabContainerTable.TryGetValue(self, out var tab))
+        {
+            menu.arenaMainLobbyPage.tabContainer.RemoveTab(tab);
+            btwArenaTabContainerTable.Remove(self);
+        }
+    }
+    private static void ExternalArenaGameMode_OnUIShutDown_RemoveBTWSettings(Action<ExternalArenaGameMode, ArenaOnlineLobbyMenu> orig, ExternalArenaGameMode self, ArenaOnlineLobbyMenu menu)
+    {
+        orig(self, menu);
+        if (btwArenaTabTable.TryGetValue(self, out var bTWArenaTab))
+        {
+            bTWArenaTab.OnShutdown();
+        }
     }
     private static void ArenaMode_AddData(Action<ArenaMode, Lobby> orig, ArenaMode self, Lobby lobby)
     {
         orig(self, lobby);
-        BTWMeadowArenaSettings settings = BTWMeadowArenaSettings.AddSettings(self);
+        BTWMeadowArenaSettings.AddSettings(self);
         // settings.arenaStockClientSettings = new();
     }
     // private static void ArenaMode_AddClientData(Action<ArenaMode> orig, ArenaMode self)
@@ -168,10 +218,6 @@ public static class BTWMeadowArenaSettingsHooks
     //         self.clientSettings.AddData(settings.arenaStockClientSettings);
     //     }
     // }
-    private static bool ArenaMainLobbyPage_ShouldOpenSlugcatAbilitiesTab(Func<RainMeadow.UI.Pages.ArenaMainLobbyPage, bool> orig, RainMeadow.UI.Pages.ArenaMainLobbyPage self)
-    {
-        return true;
-    }
     private static void ArenaMode_SaveData(Action<ArenaOnlineLobbyMenu> orig, ArenaOnlineLobbyMenu self)
     {
         orig(self);

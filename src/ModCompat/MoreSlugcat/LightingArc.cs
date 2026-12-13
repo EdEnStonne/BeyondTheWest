@@ -106,8 +106,8 @@ public class LightingArc : UpdatableAndDeletable
     }
 
     public LightningBolt lightningArc;
-    public BodyChunk from;
-    public BodyChunk target;
+    public BodyChunk? from;
+    public BodyChunk? target;
     public Vector2 fromOffset = Vector2.zero;
     public Vector2 targetOffset = Vector2.zero;
     public Color color;

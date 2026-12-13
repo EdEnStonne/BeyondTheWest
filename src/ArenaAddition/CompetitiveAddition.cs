@@ -34,17 +34,18 @@ public static class CompetitiveAddition
         bool IsMeadowArena = BTWPlugin.meadowEnabled && MeadowFunc.IsMeadowArena();
         if (Input.GetKeyDown(KeyCode.L))
         {
-            if (Input.GetKey(KeyCode.LeftShift) && self.room.world.game.IsArenaSession && !IsMeadowArena)
-            {
-                ArenaShield arenaShield = new(self);
-                self.room.AddObject( arenaShield );
-            }
-            else if (Input.GetKey(KeyCode.LeftControl) && self.room.world.game.IsArenaSession && !IsMeadowArena)
-            {
-                ArenaLives arenaLives = new(BTWFunc.GetPlayerArenaNumber(self.abstractCreature));
-                self.room.AddObject( arenaLives );
-            }
-            else if (Input.GetKey(KeyCode.LeftAlt) && self.room.world.game.IsArenaSession)
+            // if (Input.GetKey(KeyCode.LeftShift) && self.room.world.game.IsArenaSession && !IsMeadowArena)
+            // {
+            //     ArenaShield arenaShield = new(self);
+            //     self.room.AddObject( arenaShield );
+            // }
+            // else if (Input.GetKey(KeyCode.LeftControl) && self.room.world.game.IsArenaSession && !IsMeadowArena)
+            // {
+            //     ArenaLives arenaLives = new(BTWFunc.GetPlayerArenaNumber(self.abstractCreature));
+            //     self.room.AddObject( arenaLives );
+            // }
+            // else 
+            if (Input.GetKey(KeyCode.LeftAlt) && self.room.world.game.IsArenaSession)
             {
                 ArenaItemSpawn arenaItemSpawn = new(self.mainBodyChunk.pos, ArenaItemSpawn.GetRandomTestList());
                 self.room.AddObject( arenaItemSpawn );

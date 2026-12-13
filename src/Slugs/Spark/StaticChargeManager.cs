@@ -529,8 +529,8 @@ public class StaticChargeManager
                     this.overchargeImmunity = Mathf.Max(this.overchargeImmunity, 10);
                 }
                 if (this.Room.game.devToolsActive) { DebugUpdate(); }
-                if (ArenaShield.IsObjectIntangible(this.Player)
-                    || (BTWPlugin.meadowEnabled && this.isMeadowArenaTimerCountdown && BTWFunc.OnlineArenaTimerOn()))
+                if (// ArenaShield.IsObjectIntangible(this.Player) || 
+                    (BTWPlugin.meadowEnabled && this.isMeadowArenaTimerCountdown && BTWFunc.OnlineArenaTimerOn()))
                 {
                     this.overchargeImmunity = Mathf.Max(this.overchargeImmunity, 5);
                 }

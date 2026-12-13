@@ -29,12 +29,12 @@ public static class MeadowFunc
     }
     public static bool IsMeadowArena(out ArenaOnlineGameMode arenaOnlineGameMode)
     {
-        arenaOnlineGameMode = null;
+        arenaOnlineGameMode = null!;
         return IsMeadowLobby() && RainMeadow.RainMeadow.isArenaMode(out arenaOnlineGameMode);
     }
 
     // Fake Player Check
-    public static Player GetPlayerFromOE(OnlineEntity playerOE)
+    public static Player? GetPlayerFromOE(OnlineEntity playerOE)
     {
         var playerOpo = playerOE as OnlinePhysicalObject;
         // Plugin.Log(playerOpo);
@@ -42,13 +42,13 @@ public static class MeadowFunc
         if (playerOpo?.apo?.realizedObject is not Player player)
         {
             // BTWPlugin.logger.LogError(playerOpo.apo.ToString() + " is not a player !!!");
-            return null;
+            return null!;
         }
         return player;
     }
-    public static StaticChargeManager GetOnlinePlayerStaticChargeManager(OnlineEntity playerOE)
+    public static StaticChargeManager? GetOnlinePlayerStaticChargeManager(OnlineEntity playerOE)
     {
-        Player player = GetPlayerFromOE(playerOE);
+        Player? player = GetPlayerFromOE(playerOE);
         if (player == null) {  return null; } //BTWPlugin.logger.LogError(playerOE.ToString() + " player is null !!!");
 
         
@@ -60,9 +60,9 @@ public static class MeadowFunc
 
         return SCM;
     }
-    public static AbstractEnergyCore GetOnlinePlayerAbstractEnergyCore(OnlineEntity playerOE)
+    public static AbstractEnergyCore? GetOnlinePlayerAbstractEnergyCore(OnlineEntity playerOE)
     {
-        Player player = GetPlayerFromOE(playerOE);
+        Player? player = GetPlayerFromOE(playerOE);
         if (player == null) { return null; } // BTWPlugin.logger.LogError(playerOE.ToString() + " player is null !!!");
 
         if (!AbstractEnergyCore.TryGetCore(player.abstractCreature, out var AEC))
@@ -74,9 +74,9 @@ public static class MeadowFunc
 
         return AEC;
     }
-    public static EnergyCore GetOnlinePlayerEnergyCore(OnlineEntity playerOE)
+    public static EnergyCore? GetOnlinePlayerEnergyCore(OnlineEntity playerOE)
     {
-        AbstractEnergyCore AEC = GetOnlinePlayerAbstractEnergyCore(playerOE);
+        AbstractEnergyCore? AEC = GetOnlinePlayerAbstractEnergyCore(playerOE);
         if (AEC == null) { return null; }
 
         if (AEC.realizedObject == null || AEC.realizedObject is not EnergyCore core)
@@ -98,11 +98,11 @@ public static class MeadowFunc
         }
         return false;
     }
-    public static AbstractCreature GetPlayerFromOwnerInArena(OnlinePlayer onlinePlayer)
+    public static AbstractCreature? GetPlayerFromOwnerInArena(OnlinePlayer onlinePlayer)
     {
         if (IsMeadowArena(out var arenaOnline))
         {
-            Room room = (Custom.rainWorld.processManager.currentMainLoop as RainWorldGame)?.GetArenaGameSession?.room;
+            Room? room = (Custom.rainWorld.processManager.currentMainLoop as RainWorldGame)?.GetArenaGameSession?.room;
             if (room != null)
             {
                 List<AbstractCreature> players = room.abstractRoom.creatures.FindAll(
@@ -224,7 +224,7 @@ public static class MeadowFunc
     {
         return TryGetPlayerArenaOnlineNumber(player?.abstractCreature, out number);
     }
-    public static bool TryGetPlayerArenaOnlineNumber(AbstractCreature abstractPlayer, out int number)
+    public static bool TryGetPlayerArenaOnlineNumber(AbstractCreature? abstractPlayer, out int number)
     {
         if (IsMeadowArena(out var arenaOnline) 
             && abstractPlayer?.GetOnlineCreature()?.owner is OnlinePlayer onlinePlayer)
@@ -240,10 +240,10 @@ public static class MeadowFunc
         if (IsMeadowArena(out var arenaOnline) 
             && ArenaHelpers.FindOnlinePlayerByFakePlayerNumber(arenaOnline, number) is OnlinePlayer onlinePlayer)
         {
-            abstractPlayer = arenaOnline.session.Players.FirstOrDefault(abs => abs.GetOnlineCreature()?.owner == onlinePlayer);
-            return true;
+            abstractPlayer = arenaOnline.ArenaSession?.Players.FirstOrDefault(abs => abs.GetOnlineCreature()?.owner == onlinePlayer)!;
+            return abstractPlayer is not null;
         }
-        abstractPlayer = null;
+        abstractPlayer = null!;
         return false;
     }
 
@@ -262,17 +262,20 @@ public static class MeadowFunc
     }
     public static void ResetSlugcatIcon(AbstractCreature abstractPlayer)
     {
-        if (abstractPlayer.world?.game != null)
-        {
-            var onlineHuds = abstractPlayer.world.game.cameras[0].hud.parts.OfType<PlayerSpecificOnlineHud>();
-            foreach (var onlineHud in onlineHuds)
-            {
-                if (onlineHud.abstractPlayer == abstractPlayer)
-                {
-                    onlineHud.playerDisplay.slugIcon.SetElementByName(onlineHud.playerDisplay.iconString);
-                }
-            }
-        }
+        // Obsolete
+        
+        // if (abstractPlayer.world?.game != null)
+        // {
+        //     var onlineHuds = abstractPlayer.world.game.cameras[0].hud.parts.OfType<PlayerSpecificOnlineHud>();
+        //     foreach (var onlineHud in onlineHuds)
+        //     {
+        //         if (onlineHud.abstractPlayer == abstractPlayer)
+        //         {
+        //             onlineHud.playerDisplay.playerIcon.SetElementByName(onlineHud.playerDisplay.iconString);
+        //             return;
+        //         }
+        //     }
+        // }
     }
     public static bool CheckIfShouldAddItemManagerOnline()
     {
@@ -295,13 +298,13 @@ public static class MeadowFunc
             arenaItemSpawnSetting.noSpears = settings.ArenaItems_NoSpear;
         }
     }
-    public static void ReviveOnlinePlayer(ArenaGameSession arenaGame, int exit = 0)
-    {
-        if (!IsMeadowArena(out var arenaOnlineGameMode)) { BTWPlugin.logger.LogError($"uh the online arena is not here to revive on...?"); return; }
-        BTWPlugin.Log($"Reviving in room [{arenaGame.room}], pipe <{exit}>, in meadow lobby !");
+    // public static void ReviveOnlinePlayer(ArenaGameSession arenaGame, int exit = 0)
+    // {
+    //     if (!IsMeadowArena(out var arenaOnlineGameMode)) { BTWPlugin.logger.LogError($"uh the online arena is not here to revive on...?"); return; }
+    //     BTWPlugin.Log($"Reviving in room [{arenaGame.room}], pipe <{exit}>, in meadow lobby !");
 
-        arenaOnlineGameMode.externalArenaGameMode.SpawnPlayer(arenaOnlineGameMode, arenaGame, arenaGame.room, [exit]);
-    }
+    //     arenaOnlineGameMode.externalArenaGameMode.Spa(arenaOnlineGameMode, arenaGame, arenaGame.room, [exit]);
+    // }
     public static void RemoveRestrictedItemsInArenaFromPool(ref ObjectDataPool itemPool)
     {
         if (IsMeadowArena(out var arenaOnline))
@@ -358,10 +361,10 @@ public static class MeadowFunc
     }
     public static bool HasSlugcatClassNameOnBack(Player player, string ClassName, out Player onback) // From Meadow
     {
-        onback = null;
+        onback = null!;
         int i = 25;
 
-        List<Player> checked_players = new() { null };
+        List<Player> checked_players = new() { null! };
 
         while (player != null && ((--i) >= 0)) // builtin hard limit to prevent infinite loops.
         {

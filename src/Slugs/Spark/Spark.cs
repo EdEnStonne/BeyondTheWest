@@ -10,10 +10,12 @@ namespace BeyondTheWest;
 public class SparkFunc
 {
     public const string SparkID = "Spark";
+    public static SlugcatStats.Name SparkName {get; private set;} = null!;
 
     // Functions
     public static void ApplyHooks()
     {
+        SparkName = new(SparkID);
         StaticChargeHooks.ApplyHooks();
         StaticChargeBatteryUIHooks.ApplyHooks();
 
@@ -31,7 +33,9 @@ public class SparkFunc
         if (player.IsSpark() && StaticChargeManager.TryGetManager(player.abstractCreature, out var SCM))
         {
             float FractCharge = SCM.Charge / SCM.FullECharge;
-            Weapon weapon = player.grasps[grasp].grabbed as Weapon;
+            Weapon? weapon = player.grasps[grasp].grabbed as Weapon;
+            if (weapon is null) return speed;
+
             var color = player.ShortCutColor();
             var room = player.room;
             var body = player.mainBodyChunk;
@@ -186,14 +190,9 @@ public class SparkFunc
             if (cursor.TryGotoNext(MoveType.After,
                 x => x.MatchLdarg(0),
                 x => x.MatchLdfld<Player>(nameof(Player.bodyMode)),
-                x => x.MatchLdsfld<Player.BodyModeIndex>(nameof(Player.BodyModeIndex.Crawl)),
-                x => x.MatchCall(out _),
-                x => x.MatchBrfalse(out _),
-                x => x.MatchLdarg(0),
-                x => x.MatchLdfld<Player>(nameof(Player.dynamicRunSpeed)),
-                x => x.MatchLdcI4(0)) 
-            && cursor.TryGotoNext(MoveType.Before,
-                x => x.MatchStelemR4()
+                x => x.MatchLdsfld<Player.BodyModeIndex>(nameof(Player.BodyModeIndex.Crawl)))
+            && cursor.TryGotoNext(MoveType.After,
+                x => x.MatchLdcR4(2.5f)
             ))
             {
                 cursor.Emit(OpCodes.Ldarg_0);

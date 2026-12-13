@@ -12,9 +12,10 @@ public struct RadiusCheckResultObject
 {
     public PhysicalObject physicalObject;        
     public List<BodyChunk> bodyChunksHit = new List<BodyChunk>();
-    public BodyChunk closestBodyChunk;
+    public BodyChunk? closestBodyChunk = null;
     public Vector2 vectorDistance = Vector2.zero; // from pos to chunk
     public float distance = 0f;
+    public readonly bool HasHit => closestBodyChunk is not null && physicalObject is not null;
 
     public RadiusCheckResultObject(PhysicalObject physicalObject)
     {
@@ -315,7 +316,7 @@ public static class BTWFunc
         return chunk.submersion > 0.9f;
     }
     
-    public static Vector2 GetDirInput(Player player, uint index = 0)
+    public static Vector2 GetDirInput(Player? player, uint index = 0)
     {
         if (player != null && player.input.Length > index)
         {
@@ -323,7 +324,7 @@ public static class BTWFunc
             bool isPC = cinput.controllerType == Options.ControlSetup.Preset.KeyboardSinglePlayer;
             return isPC ? new Vector2(cinput.x, cinput.y) : cinput.analogueDir;
         }
-        if (player.input.Length <= index)
+        if (player is not null && player.input.Length <= index)
         {
             BTWPlugin.logger.LogError($"Tried to get input index <{index}> on InputPackage of lenght <{player.input.Length}> !");
         }
@@ -345,10 +346,10 @@ public static class BTWFunc
     public static bool IsObjectInRadius(PhysicalObject physicalObject, Vector2 position, float radius, out RadiusCheckResultObject radiusCheckResultObject)
     {
         radiusCheckResultObject = new(physicalObject);
-        if (ArenaShield.IsObjectIntangible(physicalObject)) return false;
+        // if (ArenaShield.IsObjectIntangible(physicalObject)) return false;
 
         float dist = -1;
-        BodyChunk cbody = null;
+        BodyChunk? cbody = null;
         Vector2 vecDist = Vector2.one;
         foreach (BodyChunk c in physicalObject.bodyChunks)
         {
@@ -496,7 +497,7 @@ public static class BTWFunc
 
     public static void CustomKnockback(BodyChunk bodyChunk, Vector2 force, bool notifyMeadow = false)
     {
-        if (ArenaShield.IsObjectIntangible(bodyChunk?.owner)) return;
+        // if (ArenaShield.IsObjectIntangible(bodyChunk?.owner)) return;
         bodyChunk.vel += force;
         if (notifyMeadow && BTWPlugin.meadowEnabled && !MeadowFunc.IsMine(bodyChunk.owner.abstractPhysicalObject))
         {
@@ -513,7 +514,7 @@ public static class BTWFunc
     }
     public static void CustomKnockback(PhysicalObject physicalObject, Vector2 force, bool notifyMeadow = false)
     {
-        if (ArenaShield.IsObjectIntangible(physicalObject)) return;
+        // if (ArenaShield.IsObjectIntangible(physicalObject)) return;
         foreach (BodyChunk bodyChunk in physicalObject.bodyChunks)
         { 
             CustomKnockback(bodyChunk, force); 
@@ -549,8 +550,9 @@ public static class BTWFunc
                 || physicalObject2.abstractPhysicalObject.rippleBothSides) 
             && !physicalObject1.slatedForDeletetion
             && !physicalObject2.slatedForDeletetion
-            && !ArenaShield.IsObjectIntangible(physicalObject1)
-            && !ArenaShield.IsObjectIntangible(physicalObject2);
+            // && !ArenaShield.IsObjectIntangible(physicalObject1)
+            // && !ArenaShield.IsObjectIntangible(physicalObject2)
+            ;
     }
 
     public static int RandomExit(Room room)

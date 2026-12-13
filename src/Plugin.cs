@@ -19,7 +19,7 @@ namespace BeyondTheWest
     class BTWPlugin : BaseUnityPlugin
     {
         public const string MOD_ID = "edenstonne.beyondthewest";
-        public const string MOD_VERSION = "1.4.11";
+        public const string MOD_VERSION = "1.4.12";
         private static bool isInit = false;
         private static bool ressourceInit = false;
         public static bool ressourceFullyEnded = false;
@@ -28,7 +28,7 @@ namespace BeyondTheWest
         private static bool hooksInit = false;
         public static bool hooksFullyEnded = false;
         public static bool debug = true;
-        public static ManualLogSource logger; // Logger from glebi574
+        public static ManualLogSource logger = null!; // Logger from glebi574
         public static bool meadowEnabled = false;
         public static bool oldInputConfigEnabled = false;
         public static bool inputConfigEnabled = false;
@@ -103,7 +103,7 @@ namespace BeyondTheWest
         public static void ApplyHooks(On.RainWorld.orig_OnModsInit orig, RainWorld self)
         {
             orig(self);
-            logger.LogInfo("ApplyHooks starts !");
+            logger!.LogInfo("ApplyHooks starts !");
             if (hooksInit) { Log("ApplyHooks already done !"); return;}
 
             try
@@ -150,8 +150,8 @@ namespace BeyondTheWest
                 BTWMenu.LoadResources();
                 BTWSkins.LoadSkins();
                 NewObjectsHooks.LoadIcons();
-                ArenaShieldHooks.LoadResources(self);
-                ArenaLivesHooks.LoadResources(self);
+                // ArenaShieldHooks.LoadResources(self);
+                // ArenaLivesHooks.LoadResources(self);
 
                 ressourceFullyEnded = true;
             }
@@ -210,7 +210,7 @@ namespace BeyondTheWest
         }
         public static void ApplySoftDependiesHooks()
         {
-            logger.LogInfo("Soft Hooks start !");
+            logger!.LogInfo("Soft Hooks start !");
             if (meadowEnabled)
             {
                 ApplyMeadowHooks();
@@ -278,7 +278,7 @@ namespace BeyondTheWest
         private void PostModsLoad(On.RainWorld.orig_PostModsInit orig, RainWorld self)
         {
             orig(self);
-            logger.LogInfo("Post Mods Load starts");
+            logger!.LogInfo("Post Mods Load starts");
 
             if (compatInit) { Log("Post Mods already done !"); return;}
 

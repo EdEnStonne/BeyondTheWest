@@ -15,10 +15,10 @@ namespace BeyondTheWest.MeadowCompat;
 public static class BTWVersionChecker
 {
     public static bool BTWVersionChecked = false;
-    public static string errorMessageText = null;
+    public static string? errorMessageText = null;
     public static bool leaveOnError = true;
-    public static LobbyBTWVersionData lobbyBTWVersionData;
-    public static LobbyBTWVersionData myBTWVersionData;
+    public static LobbyBTWVersionData? lobbyBTWVersionData;
+    public static LobbyBTWVersionData? myBTWVersionData;
     public static void ApplyHooks()
     {
         MatchmakingManager.OnLobbyJoined += MatchmakingManager_BTWVersionChecker_OnLobbyJoined;
@@ -67,7 +67,7 @@ public static class BTWVersionChecker
         {
             for (int i = 0; i < hostBTWVersionData.BTWVersion.Length; i++)
             {
-                if (hostBTWVersionData.BTWVersion[i] != myBTWVersionData.BTWVersion[i])
+                if (hostBTWVersionData.BTWVersion[i] != myBTWVersionData!.BTWVersion[i])
                 {
                     BTWPlugin.logger.LogWarning($"version of BTW doesn't match ! <{myBTWVersionData.BTWVersionString}> instead of <{hostBTWVersionData.BTWVersionString}>");
                     errorMessageText = "Version mismatch for Beyond the West !" 

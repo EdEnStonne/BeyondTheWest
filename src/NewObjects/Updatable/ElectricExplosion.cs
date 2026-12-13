@@ -26,8 +26,8 @@ public class ElectricExplosion : UpdatableAndDeletable
         room.AddObject(new ShockWave(position, size, 0.001f, 50, false));
         MakeSparks(room, size, position, sparks, color);
     }
-    public static void ShockCreature(Creature target, BodyChunk closestBodyChunk, PhysicalObject sourceObject, 
-        Creature killTagHolder, float killTagHolderDmgFactor, float damage, float stun, 
+    public static void ShockCreature(Creature target, BodyChunk closestBodyChunk, PhysicalObject? sourceObject, 
+        Creature? killTagHolder, float killTagHolderDmgFactor, float damage, float stun, 
         Color color, bool doSpams = false, bool notifyMeadow = false, bool hitPlayer = true)
     {
         if (target?.room == null) { return; }
@@ -43,11 +43,11 @@ public class ElectricExplosion : UpdatableAndDeletable
                 stun *= killTagHolderDmgFactor;
             }
         }
-        if (ModManager.MSC && closestBodyChunk != null)
+        if (ModManager.MSC && closestBodyChunk != null && sourceObject is not null)
         {
             LightingArc lightingArc = new (
                 sourceObject.firstChunk, closestBodyChunk,
-                Mathf.Clamp(damage / 4f, 0.25f, 1f), damage > 1 ? 1f : 0.5f, (int)(stun / 10f + 5), color
+                Mathf.Clamp(damage / 4f, 0.25f, 1f), damage > 1 ? 1f : 0.5f, Mathf.Clamp((int)(stun / 10f ), 0, 5) + 3, color
             );
             target.room.AddObject(lightingArc);
         }
@@ -86,14 +86,14 @@ public class ElectricExplosion : UpdatableAndDeletable
 
         if (BTWPlugin.meadowEnabled && notifyMeadow)
         {
-            MeadowCalls.SparMeadow_ShockCreatureRPC(target, closestBodyChunk, sourceObject, 
+            MeadowCalls.SparMeadow_ShockCreatureRPC(target, closestBodyChunk!, sourceObject, 
                 killTagHolder, killTagHolderDmgFactor, damage, stun, color, doSpams);
         }
     }
     public ElectricExplosion(
-        Room room, PhysicalObject sourceObject, Vector2 pos, 
+        Room room, PhysicalObject? sourceObject, Vector2 pos, 
         int lifeTime, float rad, float force, float maxdamage, float maxstun, 
-        Creature killTagHolder, float killTagHolderDmgFactor, float backgroundNoise, 
+        Creature? killTagHolder, float killTagHolderDmgFactor, float backgroundNoise, 
         bool underwater = false, bool doSpams = false, bool notifyMeadow = false)
     {
         // Plugin.Log("Alright, ElectricExplosion created :\n"
@@ -130,7 +130,7 @@ public class ElectricExplosion : UpdatableAndDeletable
         {
             MeadowCalls.SparMeadow_ElectricExplosionRPC(this);
         }
-        if (killTagHolder != null)
+        if (killTagHolder is not null)
         {
             if (killTagHolderDmgFactor <= 0)
             {
@@ -138,7 +138,7 @@ public class ElectricExplosion : UpdatableAndDeletable
             }
             if (killTagHolder.grasps != null)
             {
-                foreach (Creature.Grasp grasp in this.killTagHolder.grasps)
+                foreach (Creature.Grasp grasp in killTagHolder.grasps)
                 {
                     if (grasp != null && grasp.grabbed != null)
                     {
@@ -168,16 +168,16 @@ public class ElectricExplosion : UpdatableAndDeletable
     public override void Update(bool eu)
     {
         base.Update(eu);
-        if (!this.chainReactionNotified && this.room != null)
+        if (!this.chainReactionNotified && this.room is not null)
         {
             this.chainReactionNotified = true;
             for (int i = 0; i < this.room.updateList.Count; i++)
             {
-                if (this.room.updateList[i] is IReactToElectricExplosion
+                if (this.room.updateList[i] is IReactToElectricExplosion react
                     && !this.passThroughObjects.Exists(x => x == this.room.updateList[i])
                     && !this.sparedObjects.Exists(x => x == this.room.updateList[i]))
                 {
-                    (this.room.updateList[i] as IReactToElectricExplosion).Explosion(this);
+                    react.Explosion(this);
                 }
             }
             if (this.sourceObject != null)
@@ -191,7 +191,7 @@ public class ElectricExplosion : UpdatableAndDeletable
             room.PlaySound(SoundID.Death_Lightning_Spark_Spontaneous, this.pos, 0.5f + Math.Min(1f, this.volume), BTWFunc.Random(1.1f, 1.5f));
             room.PlaySound(SoundID.Bomb_Explode, this.pos, this.volume / 2f, BTWFunc.Random(1.75f, 2.25f));
         }
-        this.room.MakeBackgroundNoise(this.backgroundNoise);
+        this.room?.MakeBackgroundNoise(this.backgroundNoise);
 
         if (this.frame < this.lifeTime 
             && this.rad > 0 
@@ -218,7 +218,7 @@ public class ElectricExplosion : UpdatableAndDeletable
                             && MeadowFunc.IsCreatureFriendlies(pl, cr)))
                     {
                         bool cthroughWall = !room.VisualContact(this.pos, this.pos + result.distance * result.vectorDistance);
-                        bool submerged = BTWFunc.BodyChunkSumberged(result.closestBodyChunk);
+                        bool submerged = BTWFunc.BodyChunkSumberged(result.closestBodyChunk!);
                         if (cthroughWall && !this.hitThroughtWalls) { continue; }
                         if ((submerged && !this.hitSubmerged) || (!submerged && !this.hitNonSubmerged)) { continue; }
 
@@ -241,8 +241,8 @@ public class ElectricExplosion : UpdatableAndDeletable
                             BTWPlugin.Log("Took <"+ dmg +"/"+ this.maxDamage +"> damage and <"
                                 + stun +"/"+ this.maxStun +"> stun (reach ratio is <"+ ratioDist +">).");
                             
-                            BTWFunc.CustomKnockback(result.closestBodyChunk, knockbackDir, force, notifyMeadow);
-                            ShockCreature(creature, result.closestBodyChunk, this.sourceObject, this.killTagHolder,
+                            BTWFunc.CustomKnockback(result.closestBodyChunk!, knockbackDir, force, notifyMeadow);
+                            ShockCreature(creature, result.closestBodyChunk!, this.sourceObject, this.killTagHolder,
                                 this.killTagHolderDmgFactor, dmg, stun, this.color, this.doSpams, this.notifyMeadow,
                                 this.hitPlayer);
                         }
@@ -261,8 +261,8 @@ public class ElectricExplosion : UpdatableAndDeletable
 
     //------------- Variables
     // Objects
-    public PhysicalObject sourceObject;
-    public Creature killTagHolder;
+    public PhysicalObject? sourceObject;
+    public Creature? killTagHolder;
     public Vector2 pos;
     public List<PhysicalObject> sparedObjects = new();
     public List<PhysicalObject> passThroughObjects = new();

@@ -14,7 +14,7 @@ namespace BeyondTheWest.MeadowCompat;
 public static class BTWMeadowExtensions
 {
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static OnlineVoidSpark GetOnlineVoidSpark(this VoidSpark voidSpark)
+    public static OnlineVoidSpark? GetOnlineVoidSpark(this VoidSpark voidSpark)
     {
         return OnlineVoidSpark.map.TryGetValue(voidSpark, out var ovs) ? ovs : null;
     }

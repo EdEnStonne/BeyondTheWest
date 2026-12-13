@@ -4,6 +4,7 @@
         <TargetFramework>net48</TargetFramework>
         <LangVersion>preview</LangVersion>
         <DebugType>portable</DebugType>
+		<Nullable>enable</Nullable>
     </PropertyGroup>
     
     <ItemGroup>

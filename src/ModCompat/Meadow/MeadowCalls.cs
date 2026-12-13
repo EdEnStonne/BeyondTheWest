@@ -17,7 +17,7 @@ public static class MeadowCalls
         if (BTWMeadowArenaSettings.TryGetSettings(out var meadowArenaSettings))
         {
             // wallClimbManager.MaxWallClimb = meadowArenaSettings.Trailseeker_MaxWallClimb;
-            wallClimbManager.MaxWallGripCount = meadowArenaSettings.Trailseeker_WallGripTimer * BTWFunc.FrameRate;
+            // wallClimbManager.MaxWallGripCount = meadowArenaSettings.Trailseeker_WallGripTimer * BTWFunc.FrameRate;
         }
     }
     public static void ModifiedTech_Init(ModifiedTechManager modifiedTech)
@@ -31,10 +31,10 @@ public static class MeadowCalls
     {
         if (MeadowFunc.IsMeadowLobby() && poleKickManager.abstractPlayer.IsLocal())
         {
-            OnlineCreature onlinePlayer = poleKickManager?.abstractPlayer?.GetOnlineCreature();
-            if (onlinePlayer != null && !onlinePlayer.TryGetData<OnlinePoleKickManagerData>(out _))
+            OnlineCreature? onlinePlayer = poleKickManager.abstractPlayer?.GetOnlineCreature();
+            if (onlinePlayer is not null && !onlinePlayer.TryGetData<OnlinePoleKickManagerData>(out _))
             {
-                poleKickManager.abstractPlayer.GetOnlineCreature()?.AddData(new Data.OnlinePoleKickManagerData());
+                onlinePlayer.AddData(new Data.OnlinePoleKickManagerData());
             }
         }
     }
@@ -65,15 +65,17 @@ public static class MeadowCalls
     
 
     // Core
-    public static OnlineCreature CoreMeadow_OnlineCreature(AbstractEnergyCore abstractEnergyCore)
+    public static OnlineCreature? CoreMeadow_OnlineCreature(AbstractEnergyCore abstractEnergyCore)
     {
         bool IsMeadowLobby = MeadowFunc.IsMeadowLobby();
         return IsMeadowLobby ? abstractEnergyCore.abstractPlayer.GetOnlineCreature() : null;
     }
     public static void CoreMeadow_Init(AbstractEnergyCore abstractEnergyCore)
     {
-        OnlineCreature onlineCreature = CoreMeadow_OnlineCreature(abstractEnergyCore);
+        OnlineCreature? onlineCreature = CoreMeadow_OnlineCreature(abstractEnergyCore);
         bool IsMine = abstractEnergyCore.abstractPlayer.IsLocal();
+
+        if (onlineCreature is null) return;
 
         abstractEnergyCore.active = IsMine;
         abstractEnergyCore.isMeadow = MeadowFunc.IsMeadowLobby() && onlineCreature != null;
@@ -85,8 +87,8 @@ public static class MeadowCalls
             // abstractEnergyCore.CoreEnergyRecharge = meadowArenaSettings.Core_RegenEnergy;
             // abstractEnergyCore.CoreOxygenEnergyUsage = meadowArenaSettings.Core_OxygenEnergyUsage;
             // abstractEnergyCore.CoreAntiGravity = meadowArenaSettings.Core_AntiGravityCent / 100f;
-            abstractEnergyCore.CoreMaxBoost = meadowArenaSettings.Core_MaxLeap;
-            abstractEnergyCore.isShockwaveEnabled = meadowArenaSettings.Core_Shockwave;
+            // abstractEnergyCore.CoreMaxBoost = meadowArenaSettings.Core_MaxLeap;
+            abstractEnergyCore.isShockwaveEnabled = !meadowArenaSettings.Core_Shockwave;
             abstractEnergyCore.hasCollision = meadowArenaSettings.Core_CellCollsion;
 
             abstractEnergyCore.energy = abstractEnergyCore.CoreMaxEnergy;
@@ -97,15 +99,14 @@ public static class MeadowCalls
             abstractEnergyCore.isMeadowArenaTimerCountdown = true;
             BTWPlugin.Log(abstractEnergyCore.abstractPlayer +" In Timer !");
         }
-        if (IsMine && abstractEnergyCore.isMeadow && !onlineCreature.TryGetData<OnlineAbstractCoreData>(out _))
+        if (IsMine && abstractEnergyCore.isMeadow && !onlineCreature!.TryGetData<OnlineAbstractCoreData>(out _))
         {
             onlineCreature.AddData(new Data.OnlineAbstractCoreData());
         }
     }
     public static void CoreMeadow_Update(AbstractEnergyCore abstractEnergyCore)
     {
-        OnlinePhysicalObject onlinePhysicalObject = abstractEnergyCore.GetOnlineObject();
-        onlinePhysicalObject?.Deregister();
+        abstractEnergyCore?.GetOnlineObject()?.Deregister();
     }
     public static void CoreMeadow_BoostRPC(AbstractEnergyCore abstractEnergyCore, byte pow)
     {
@@ -164,7 +165,7 @@ public static class MeadowCalls
     }
 
     // Spark
-    public static OnlineCreature SparkMeadow_OnlineCreature(StaticChargeManager staticChargeManager)
+    public static OnlineCreature? SparkMeadow_OnlineCreature(StaticChargeManager staticChargeManager)
     {
         bool IsMeadowLobby = MeadowFunc.IsMeadowLobby();
         return IsMeadowLobby ? staticChargeManager.AbstractPlayer.GetOnlineCreature() : null;
@@ -173,7 +174,9 @@ public static class MeadowCalls
     {
         bool IsMine = !BTWPlugin.meadowEnabled || staticChargeManager.AbstractPlayer.IsLocal();
         bool IsMeadowLobby = BTWPlugin.meadowEnabled && MeadowFunc.IsMeadowLobby();
-        OnlineCreature onlineCreature = SparkMeadow_OnlineCreature(staticChargeManager);
+        OnlineCreature? onlineCreature = SparkMeadow_OnlineCreature(staticChargeManager);
+
+        if (onlineCreature is null) return;
 
         staticChargeManager.particles = true;
         staticChargeManager.active = !staticChargeManager.Player.dead && IsMine;
@@ -188,7 +191,7 @@ public static class MeadowCalls
                 // staticChargeManager.FullECharge = meadowArenaSettings.Spark_MaxCharge;
                 // staticChargeManager.MaxECharge = meadowArenaSettings.Spark_MaxCharge + meadowArenaSettings.Spark_AdditionnalOvercharge;
                 // staticChargeManager.RechargeMult = meadowArenaSettings.Spark_ChargeRegenerationMult;
-                staticChargeManager.MaxEBounce = meadowArenaSettings.Spark_MaxElectricBounce;
+                // staticChargeManager.MaxEBounce = meadowArenaSettings.Spark_MaxElectricBounce;
                 staticChargeManager.DoDischargeDamagePlayers = meadowArenaSettings.Spark_DoDischargeDamage;
                 staticChargeManager.RiskyOvercharge = meadowArenaSettings.Spark_RiskyOvercharge;
                 staticChargeManager.DeathOvercharge = meadowArenaSettings.Spark_DeadlyOvercharge;
@@ -202,7 +205,7 @@ public static class MeadowCalls
                 BTWPlugin.Log(staticChargeManager.AbstractPlayer + " In Timer !");
             }
         }
-        if (IsMine && staticChargeManager.isMeadow && !onlineCreature.TryGetData<OnlineStaticChargeManagerData>(out _))
+        if (IsMine && staticChargeManager.isMeadow && !onlineCreature!.TryGetData<OnlineStaticChargeManagerData>(out _))
         {
             onlineCreature.AddData(new Data.OnlineStaticChargeManagerData());
         }
@@ -218,8 +221,8 @@ public static class MeadowCalls
         );
     }
     public static void SparMeadow_ShockCreatureRPC(
-        Creature target, BodyChunk closestBodyChunk, PhysicalObject sourceObject, 
-        Creature killTagHolder, float killTagHolderDmgFactor, float damage, float stun, 
+        Creature target, BodyChunk closestBodyChunk, PhysicalObject? sourceObject, 
+        Creature? killTagHolder, float killTagHolderDmgFactor, float damage, float stun, 
         Color color, bool doSpams = false)
     {
         if (target?.abstractCreature?.GetOnlineCreature() is not OnlineCreature onlineTarget) { return; }
@@ -248,7 +251,7 @@ public static class MeadowCalls
     // BTWFunction
     public static void BTWFuncMeadow_RPCCustomKnockBack(PhysicalObject physicalObject, short chunkAffected, Vector2 force)
     {
-        OnlinePhysicalObject onlinePhysicalObject = physicalObject?.abstractPhysicalObject?.GetOnlineObject();
+        OnlinePhysicalObject? onlinePhysicalObject = physicalObject.abstractPhysicalObject.GetOnlineObject();
         if (onlinePhysicalObject == null || force == Vector2.zero || physicalObject.abstractPhysicalObject.IsLocal()) { return; }
 
         OnlinePlayer onlinePlayer = onlinePhysicalObject.owner;
@@ -268,8 +271,8 @@ public static class MeadowCalls
 
         if (lightnightArc is LightingArc arc)
         {
-            OnlineCreature onlineFrom = (arc.from?.owner as Creature)?.abstractCreature?.GetOnlineCreature();
-            OnlineCreature onlineTarget = (arc.target?.owner as Creature)?.abstractCreature?.GetOnlineCreature();
+            OnlineCreature? onlineFrom = (arc.from?.owner as Creature)?.abstractCreature?.GetOnlineCreature();
+            OnlineCreature? onlineTarget = (arc.target?.owner as Creature)?.abstractCreature?.GetOnlineCreature();
 
             MeadowRPCs.InvokeAllOtherPlayerWithRPCOnceInRoom(roomSession, MeadowRPCs.MSCCompat_Lightning,
                 roomSession, onlineFrom, onlineTarget, arc.fromOffset, arc.targetOffset,
@@ -289,115 +292,115 @@ public static class MeadowCalls
             onlineCreature
         );
     }
-    // Arena lives
-    public static void BTWArena_ArenaLivesEnterRoom(ArenaLives arenaLives)
-    {
-        arenaLives.meadowInit = true;
-        RoomSession roomSession = arenaLives.room?.abstractRoom?.GetResource();
-        if (MeadowFunc.IsMeadowLobby() && roomSession is not null)
-        {
-            arenaLives.IsMeadowLobby = true;
-            if (!roomSession.isAvailable || !roomSession.isActive) 
-            {
-                arenaLives.meadowInit = false;
-            }
-            else
-            {
-                if (OnlineArenaLives.map.TryGetValue(arenaLives, out var ovs))
-                {
-                    ovs.EnterResource(roomSession);
-                }
-                else
-                {
-                    RainMeadow.RainMeadow.Debug($"{roomSession} - registering {arenaLives}");
-                    ovs = OnlineArenaLives.RegisterArenaLives(arenaLives);
-                    ovs.EnterResource(roomSession);
-                }
-            }
-        }
-    }
-    public static void BTWArena_ArenaLivesLeaveRoom(ArenaLives arenaLives)
-    {
-        RoomSession roomSession = arenaLives.room?.abstractRoom?.GetResource();
-        if (MeadowFunc.IsMeadowLobby() && roomSession is not null)
-        {
-            if (roomSession.isAvailable && roomSession.isActive)
-            {
-                if (OnlineArenaLives.map.TryGetValue(arenaLives, out var ovs))
-                {
-                    ovs.ExitResource(roomSession);
-                }
-                else
-                {
-                    RainMeadow.RainMeadow.Error($"Unregistered arena lives leaving {roomSession} : {arenaLives}<{arenaLives.playerID}> - {Environment.StackTrace}");
-                }
-            }
-        }
-    }
-    // Arena Shield
-    public static void BTWArena_ArenaShieldEnterRoom(ArenaShield arenaShield)
-    {
-        arenaShield.meadowInit = true;
-        RoomSession roomSession = arenaShield.room?.abstractRoom?.GetResource();
-        if (MeadowFunc.IsMeadowLobby() 
-            && roomSession is not null 
-            && arenaShield.target?.abstractCreature?.GetOnlineCreature() is OnlineCreature onlineCreature)
-        {
-            arenaShield.isMine = onlineCreature.isMine;
-            if (arenaShield.isMine)
-            {
-                if (!roomSession.isAvailable || !roomSession.isActive) 
-                {
-                    arenaShield.meadowInit = false;
-                }
-                else
-                {
-                    if (OnlineArenaShield.map.TryGetValue(arenaShield, out var onlineObj))
-                    {
-                        onlineObj.EnterResource(roomSession);
-                    }
-                    else
-                    {
-                        RainMeadow.RainMeadow.Debug($"{roomSession} - registering {arenaShield}");
-                        onlineObj = OnlineArenaShield.RegisterArenaShield(arenaShield);
-                        onlineObj.EnterResource(roomSession);
-                    }
-                }
-            }
-        }
-    }
-    public static void BTWArena_ArenaShieldLeaveRoom(ArenaShield arenaShield)
-    {
-        RoomSession roomSession = arenaShield.room?.abstractRoom?.GetResource();
-        if (MeadowFunc.IsMeadowLobby() && roomSession is not null)
-        {
-            if (roomSession.isAvailable && roomSession.isActive)
-            {
-                if (OnlineArenaShield.map.TryGetValue(arenaShield, out var ovs))
-                {
-                    ovs.ExitResource(roomSession);
-                }
-                else
-                {
-                    RainMeadow.RainMeadow.Error($"Unregistered arena shield leaving {roomSession} : {arenaShield}<{arenaShield.target}> - {Environment.StackTrace}");
-                }
-            }
-        }
-    }
-    public static void BTWArena_RPCArenaForcefieldDismiss(ArenaShield shield)
-    {
-        if (OnlineArenaShield.map.TryGetValue(shield, out var onlineArenaShield))
-        {
-            onlineArenaShield.BroadcastRPCInRoom(OnlineArenaShield.DismissArenaShield,  onlineArenaShield);
-        }
-    }
+    // // Arena lives
+    // public static void BTWArena_ArenaLivesEnterRoom(ArenaLives arenaLives)
+    // {
+    //     arenaLives.meadowInit = true;
+    //     RoomSession roomSession = arenaLives.room?.abstractRoom?.GetResource();
+    //     if (MeadowFunc.IsMeadowLobby() && roomSession is not null)
+    //     {
+    //         arenaLives.IsMeadowLobby = true;
+    //         if (!roomSession.isAvailable || !roomSession.isActive) 
+    //         {
+    //             arenaLives.meadowInit = false;
+    //         }
+    //         else
+    //         {
+    //             if (OnlineArenaLives.map.TryGetValue(arenaLives, out var ovs))
+    //             {
+    //                 ovs.EnterResource(roomSession);
+    //             }
+    //             else
+    //             {
+    //                 RainMeadow.RainMeadow.Debug($"{roomSession} - registering {arenaLives}");
+    //                 ovs = OnlineArenaLives.RegisterArenaLives(arenaLives);
+    //                 ovs.EnterResource(roomSession);
+    //             }
+    //         }
+    //     }
+    // }
+    // public static void BTWArena_ArenaLivesLeaveRoom(ArenaLives arenaLives)
+    // {
+    //     RoomSession roomSession = arenaLives.room?.abstractRoom?.GetResource();
+    //     if (MeadowFunc.IsMeadowLobby() && roomSession is not null)
+    //     {
+    //         if (roomSession.isAvailable && roomSession.isActive)
+    //         {
+    //             if (OnlineArenaLives.map.TryGetValue(arenaLives, out var ovs))
+    //             {
+    //                 ovs.ExitResource(roomSession);
+    //             }
+    //             else
+    //             {
+    //                 RainMeadow.RainMeadow.Error($"Unregistered arena lives leaving {roomSession} : {arenaLives}<{arenaLives.playerID}> - {Environment.StackTrace}");
+    //             }
+    //         }
+    //     }
+    // }
+    // // Arena Shield
+    // public static void BTWArena_ArenaShieldEnterRoom(ArenaShield arenaShield)
+    // {
+    //     arenaShield.meadowInit = true;
+    //     RoomSession roomSession = arenaShield.room?.abstractRoom?.GetResource();
+    //     if (MeadowFunc.IsMeadowLobby() 
+    //         && roomSession is not null 
+    //         && arenaShield.target?.abstractCreature?.GetOnlineCreature() is OnlineCreature onlineCreature)
+    //     {
+    //         arenaShield.isMine = onlineCreature.isMine;
+    //         if (arenaShield.isMine)
+    //         {
+    //             if (!roomSession.isAvailable || !roomSession.isActive) 
+    //             {
+    //                 arenaShield.meadowInit = false;
+    //             }
+    //             else
+    //             {
+    //                 if (OnlineArenaShield.map.TryGetValue(arenaShield, out var onlineObj))
+    //                 {
+    //                     onlineObj.EnterResource(roomSession);
+    //                 }
+    //                 else
+    //                 {
+    //                     RainMeadow.RainMeadow.Debug($"{roomSession} - registering {arenaShield}");
+    //                     onlineObj = OnlineArenaShield.RegisterArenaShield(arenaShield);
+    //                     onlineObj.EnterResource(roomSession);
+    //                 }
+    //             }
+    //         }
+    //     }
+    // }
+    // public static void BTWArena_ArenaShieldLeaveRoom(ArenaShield arenaShield)
+    // {
+    //     RoomSession roomSession = arenaShield.room?.abstractRoom?.GetResource();
+    //     if (MeadowFunc.IsMeadowLobby() && roomSession is not null)
+    //     {
+    //         if (roomSession.isAvailable && roomSession.isActive)
+    //         {
+    //             if (OnlineArenaShield.map.TryGetValue(arenaShield, out var ovs))
+    //             {
+    //                 ovs.ExitResource(roomSession);
+    //             }
+    //             else
+    //             {
+    //                 RainMeadow.RainMeadow.Error($"Unregistered arena shield leaving {roomSession} : {arenaShield}<{arenaShield.target}> - {Environment.StackTrace}");
+    //             }
+    //         }
+    //     }
+    // }
+    // public static void BTWArena_RPCArenaForcefieldDismiss(ArenaShield shield)
+    // {
+    //     if (OnlineArenaShield.map.TryGetValue(shield, out var onlineArenaShield))
+    //     {
+    //         onlineArenaShield.BroadcastRPCInRoom(OnlineArenaShield.DismissArenaShield,  onlineArenaShield);
+    //     }
+    // }
     
     // Item spawn
 
     public static void BTWArena_ArenaItemSpawnEnterRoom(ArenaItemSpawn arenaItemSpawn)
     {
         arenaItemSpawn.isMeadowInit = true;
-        RoomSession roomSession = arenaItemSpawn.room?.abstractRoom?.GetResource();
+        RoomSession? roomSession = arenaItemSpawn.room?.abstractRoom?.GetResource();
         if (MeadowFunc.IsMeadowLobby() && roomSession is not null)
         {
             if (!roomSession.isAvailable || !roomSession.isActive) 
@@ -421,7 +424,7 @@ public static class MeadowCalls
     }
     public static void BTWArena_ArenaItemSpawnLeaveRoom(ArenaItemSpawn arenaItemSpawn)
     {
-        RoomSession roomSession = arenaItemSpawn.room?.abstractRoom?.GetResource();
+        RoomSession? roomSession = arenaItemSpawn.room?.abstractRoom?.GetResource();
         if (MeadowFunc.IsMeadowLobby() && roomSession is not null)
         {
             if (roomSession.isAvailable && roomSession.isActive)
@@ -481,7 +484,7 @@ public static class MeadowCalls
     {
         abstractTristor.isMeadowInit = true;
         bool IsMine = abstractTristor.IsLocal();
-        OnlinePhysicalObject onlinePhysicalObject = abstractTristor.GetOnlineObject();
+        OnlinePhysicalObject? onlinePhysicalObject = abstractTristor.GetOnlineObject();
 
         if (MeadowFunc.IsMeadowLobby() && IsMine)
         {
@@ -502,7 +505,7 @@ public static class MeadowCalls
     {
         abstractVoidCrystal.isMeadowInit = true;
         bool IsMine = abstractVoidCrystal.IsLocal();
-        OnlinePhysicalObject onlinePhysicalObject = abstractVoidCrystal.GetOnlineObject();
+        OnlinePhysicalObject? onlinePhysicalObject = abstractVoidCrystal.GetOnlineObject();
 
         if (MeadowFunc.IsMeadowLobby() && IsMine)
         {
@@ -522,7 +525,7 @@ public static class MeadowCalls
     {
         abstractCrystalSpear.isMeadowInit = true;
         bool IsMine = abstractCrystalSpear.IsLocal();
-        OnlinePhysicalObject onlinePhysicalObject = abstractCrystalSpear.GetOnlineObject();
+        OnlinePhysicalObject? onlinePhysicalObject = abstractCrystalSpear.GetOnlineObject();
 
         if (MeadowFunc.IsMeadowLobby() && IsMine)
         {
@@ -559,7 +562,7 @@ public static class MeadowCalls
     public static void BTWItems_VoidSparkEnterRoom(VoidSpark voidSpark)
     {
         voidSpark.meadowInit = true;
-        RoomSession roomSession = voidSpark.room?.abstractRoom?.GetResource();
+        RoomSession? roomSession = voidSpark.room?.abstractRoom?.GetResource();
         if (MeadowFunc.IsMeadowLobby() && roomSession is not null)
         {
             if (!roomSession.isAvailable || !roomSession.isActive) 
@@ -583,7 +586,7 @@ public static class MeadowCalls
     }
     public static void BTWItems_VoidSparkLeaveRoom(VoidSpark voidSpark)
     {
-        RoomSession roomSession = voidSpark.room?.abstractRoom?.GetResource();
+        RoomSession? roomSession = voidSpark.room?.abstractRoom?.GetResource();
         if (MeadowFunc.IsMeadowLobby() && roomSession is not null)
         {
             if (roomSession.isAvailable && roomSession.isActive)
@@ -617,9 +620,9 @@ public static class MeadowCalls
     }
     public static void BTWItems_VoidSparkHitSomething(VoidSpark voidSpark)
     {
-        OnlineVoidSpark onlineVoidSpark = voidSpark.GetOnlineVoidSpark();
-        OnlineCreature onlineKillTagHolder = voidSpark.killTagHolder?.GetOnlineCreature();
-        OnlineEntity onlineTarget = null;
+        OnlineVoidSpark? onlineVoidSpark = voidSpark.GetOnlineVoidSpark();
+        OnlineCreature? onlineKillTagHolder = voidSpark.killTagHolder?.GetOnlineCreature();
+        OnlineEntity? onlineTarget = null;
         bool isEnergyCore = false;
         if (voidSpark.target is PhysicalObject physicalObject)
         {
@@ -640,12 +643,12 @@ public static class MeadowCalls
             {
                 onlineVoidSpark.BroadcastRPCInRoom(isEnergyCore ? OnlineVoidSpark.RPC_HitSomethingWithEneryCore : OnlineVoidSpark.RPC_HitSomething, 
                     onlineVoidSpark,
-                    onlineTarget, (ushort)(voidSpark.damage * 100), voidSpark.direction, voidSpark.initPos, onlineKillTagHolder);
+                    onlineTarget, (ushort)(voidSpark.damage * 100), voidSpark.direction, voidSpark.initPos, onlineKillTagHolder!);
             }
             else
             {
                onlineTarget.BroadcastRPCInRoom(isEnergyCore ? OnlineVoidSpark.RPC_HitSomethingWithEneryCoreSparkless : OnlineVoidSpark.RPC_HitSomethingSparkless, 
-                    onlineTarget, (ushort)(voidSpark.damage * 100), voidSpark.direction, voidSpark.initPos, onlineKillTagHolder);
+                    onlineTarget, (ushort)(voidSpark.damage * 100), voidSpark.direction, voidSpark.initPos, onlineKillTagHolder!);
             }
         }
     }

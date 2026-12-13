@@ -1,6 +1,7 @@
 using System;
 using RainMeadow;
 using JetBrains.Annotations;
+using UnityEngine;
 
 namespace BeyondTheWest.MeadowCompat.Data;
 public class OnlineBTWPlayerData : OnlineEntity.EntityData
@@ -18,12 +19,12 @@ public class OnlineBTWPlayerData : OnlineEntity.EntityData
     public class State : EntityDataState
     {
         //--------- Variables
-        [OnlineField]
-        public int dizzy = 0;
-        [OnlineField]
-        public int onlineBlind = 0;
-        [OnlineField]
-        public int exhausted = 0;
+        [OnlineField(group = "BTWCounter")]
+        public ushort dizzy = 0;
+        [OnlineField(group = "BTWCounter")]
+        public ushort onlineBlind = 0;
+        [OnlineField(group = "BTWCounter")]
+        public ushort exhausted = 0;
         
 
         //--------- ctor
@@ -38,9 +39,9 @@ public class OnlineBTWPlayerData : OnlineEntity.EntityData
                 return;
             }
 
-            dizzy = bTWPlayerData.dizzy;
-            onlineBlind = bTWPlayerData.onlineBlind;
-            exhausted = bTWPlayerData.exhausted;
+            dizzy = (ushort)Mathf.Clamp(bTWPlayerData.dizzy, 0, ushort.MaxValue);
+            onlineBlind = (ushort)Mathf.Clamp(bTWPlayerData.onlineBlind, 0, ushort.MaxValue);
+            exhausted = (ushort)Mathf.Clamp(bTWPlayerData.exhausted, 0, ushort.MaxValue);
         }
         //--------- Functions
         public override void ReadTo(OnlineEntity.EntityData data, OnlineEntity onlineEntity)

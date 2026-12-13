@@ -8,7 +8,7 @@ public class BTWRemix : OptionInterface
     private const float spacingY = 35f;
     private const float textUpY = 4f;
     private const float columsSizeX = 320f;
-    private OpCheckBox toggleDebug;
+    private OpCheckBox? toggleDebug;
     public override void Initialize()
     {
         base.Initialize();
@@ -103,7 +103,7 @@ public class BTWRemix : OptionInterface
     public static BTWRemix instance = new();
 
     public static Configurable<bool> EnableDebugLogging = instance.config.Bind("EnableDebugLogging", false, 
-        new ConfigurableInfo("Enable extensive debug logging. Good to find crash and bugs, at the cost of light performance debuff. Default false.")
+        new ConfigurableInfo("Enable extensive debug logging. Good to find crash and bugs. Default false.")
     );
     // Arena items
     public static Configurable<bool> NewItemSpawningSystem = instance.config.Bind("NewItemSpawningSystem", true, 
@@ -199,10 +199,10 @@ public class BTWRemix : OptionInterface
     //     new ConfigurableInfo("How much times the Trailseeker can use Wall Climbing (not in a row !) without landing. Default: 3 times.",
     //     new ConfigAcceptableRange<int>(1, int.MaxValue))
     // );
-    public static Configurable<int> MeadowTrailseekerWallGripTimer = instance.config.Bind("MeadowTrailseekerWallGripTimer", 15,
-        new ConfigurableInfo("How long (in seconds) the Trailseeker can hold its grip to a wall. Default: 15s.",
-        new ConfigAcceptableRange<int>(1, int.MaxValue))
-    );
+    // public static Configurable<int> MeadowTrailseekerWallGripTimer = instance.config.Bind("MeadowTrailseekerWallGripTimer", 15,
+    //     new ConfigurableInfo("How long (in seconds) the Trailseeker can hold its grip to a wall. Default: 15s.",
+    //     new ConfigAcceptableRange<int>(1, int.MaxValue))
+    // );
     
     // public static Configurable<int> MeadowCoreMaxEnergy = instance.config.Bind("MeadowCoreMaxEnergy", 1200, 
     //     new ConfigurableInfo("The maximum energy capacity of the Core.  Default: 1200e.",
@@ -220,12 +220,12 @@ public class BTWRemix : OptionInterface
     //     new ConfigurableInfo("How much the gravity is reduced (in pourcent) when activating the anti-gravity ability. Default: 85(%).",
     //     new ConfigAcceptableRange<int>(0, 100))
     // );
-    public static Configurable<int> MeadowCoreMaxLeap = instance.config.Bind("MeadowCoreMaxLeap", 2, 
-        new ConfigurableInfo("How many leaps The Core can do mid-air before landing. Putting it to 0 will only allow leaps on the ground. Default: 2 leaps.",
-        new ConfigAcceptableRange<int>(0, int.MaxValue))
-    );
-    public static Configurable<bool> MeadowCoreShockwave = instance.config.Bind("MeadowCoreShockwave", true,
-        new ConfigurableInfo("Change if the Core will do a shockwave when charging a leap for too long. Default: true.")
+    // public static Configurable<int> MeadowCoreMaxLeap = instance.config.Bind("MeadowCoreMaxLeap", 2, 
+    //     new ConfigurableInfo("How many leaps The Core can do mid-air before landing. Putting it to 0 will only allow leaps on the ground. Default: 2 leaps.",
+    //     new ConfigAcceptableRange<int>(0, int.MaxValue))
+    // );
+    public static Configurable<bool> MeadowCoreShockwave = instance.config.Bind("MeadowCoreShockwave", false,
+        new ConfigurableInfo("Disable the shockwave again, making Core only stun themselves. Default: false.")
     );
     public static Configurable<bool> MeadowCoreCellCollsion = instance.config.Bind("MeadowCoreCellCollsion", true,
         new ConfigurableInfo("Change if the Core's cell can be hit by weapon. Default: true.")
@@ -243,10 +243,10 @@ public class BTWRemix : OptionInterface
     //     new ConfigurableInfo("An arbitrary multiplier of The Spark charge regeneration. Default: 4.",
     //     new ConfigAcceptableRange<int>(0, int.MaxValue))
     // );
-    public static Configurable<int> MeadowSparkMaxElectricBounce = instance.config.Bind("MeadowSparkElectricBounce", 3, 
-        new ConfigurableInfo("How many electric bounce The Spark can do before landing. Putting it to 0 disables it. Default: 3 bounce.",
-        new ConfigAcceptableRange<int>(0, int.MaxValue))
-    );
+    // public static Configurable<int> MeadowSparkMaxElectricBounce = instance.config.Bind("MeadowSparkElectricBounce", 3, 
+    //     new ConfigurableInfo("How many electric bounce The Spark can do before landing. Putting it to 0 disables it. Default: 3 bounce.",
+    //     new ConfigAcceptableRange<int>(0, int.MaxValue))
+    // );
     public static Configurable<bool> MeadowSparkDoDischargeDamage = instance.config.Bind("MeadowSparkDoDischargeDamage", true, 
         new ConfigurableInfo("Change if the Discharge ability does damage to player. False means it'll only stun. Default: true.")
     );
@@ -315,7 +315,7 @@ public class BTWRemix : OptionInterface
 
     
     public static Configurable<bool> MeadowNewItemSpawningSystem = instance.config.Bind("MeadowNewItemSpawningSystem", true, 
-        new ConfigurableInfo("Check if the new spawning system is on, disable if you get incompatibility issues.  Default true.")
+        new ConfigurableInfo("Check if the new spawning system is on, disable if you get incompatibility issues. Default true.")
     );
     public static Configurable<int> MeadowItemSpawnMultiplierCent = instance.config.Bind("MeadowItemSpawnMultiplierCent", 250,
         new ConfigurableInfo(
@@ -330,7 +330,7 @@ public class BTWRemix : OptionInterface
         )
     );
     public static Configurable<bool> MeadowItemSpawnDiversity = instance.config.Bind("MeadowItemSpawnDiversity", true, 
-        new ConfigurableInfo("If the items spawned in arena are more diverse, adding some new items from time to time.  Default true.")
+        new ConfigurableInfo("If the items spawned in arena are more diverse, adding some new items to the poll. Default true.")
     );
     public static Configurable<bool> MeadowItemSpawnRandom = instance.config.Bind("MeadowItemSpawnRandom", false, 
         new ConfigurableInfo("If the items spawned in arena are random from an arbitrary pool.  Default false.")
@@ -362,5 +362,8 @@ public class BTWRemix : OptionInterface
     );
     public static Configurable<bool> MeadowArenaExtraItemUses = instance.config.Bind("MeadowArenaExtraItemUses", false, 
         new ConfigurableInfo("Adds some effect to existing items that wouldn't work in local. Default false.")
+    );
+    public static Configurable<bool> MeadowArenaDarkFlash = instance.config.Bind("MeadowArenaDarkFlash", false, 
+        new ConfigurableInfo("Makes the flash from the flare black instead of white. Default false.")
     );
 }

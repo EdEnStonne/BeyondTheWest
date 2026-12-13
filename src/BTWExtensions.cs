@@ -9,64 +9,64 @@ namespace BeyondTheWest;
 
 public static class BTWExtensions
 {
-    public static StaticChargeManager GetStaticChargeManager(this Player self)
+    public static StaticChargeManager? GetStaticChargeManager(this Player? self)
     {
         return self?.abstractCreature != null && StaticChargeManager.TryGetManager(self.abstractCreature, out var SCM) ? SCM : null; 
     }
-    public static StaticChargeManager GetSCM(this Player self)
+    public static StaticChargeManager? GetSCM(this Player? self)
     {
         return GetStaticChargeManager(self); 
     }
 
-    public static AbstractEnergyCore GetAbstractEnergyCore(this Player self)
+    public static AbstractEnergyCore? GetAbstractEnergyCore(this Player? self)
     {
         return self?.abstractCreature != null && AbstractEnergyCore.TryGetCore(self.abstractCreature, out var core) ? core : null; 
     }
-    public static AbstractEnergyCore GetAEC(this Player self)
+    public static AbstractEnergyCore? GetAEC(this Player? self)
     {
         return GetAbstractEnergyCore(self); 
     }
 
-    public static ModifiedTechManager GetModifiedTechManager(this Player self)
+    public static ModifiedTechManager? GetModifiedTechManager(this Player? self)
     {
         return self?.abstractCreature != null && ModifiedTechManager.TryGetManager(self.abstractCreature, out var MTM) ? MTM : null; 
     }
-    public static ModifiedTechManager GetMTM(this Player self)
+    public static ModifiedTechManager? GetMTM(this Player? self)
     {
         return GetModifiedTechManager(self); 
     }
 
-    public static PoleKickManager GetPoleKickManager(this Player self)
+    public static PoleKickManager? GetPoleKickManager(this Player? self)
     {
         return self?.abstractCreature != null && PoleKickManager.TryGetManager(self.abstractCreature, out var PKM) ? PKM : null; 
     }
-    public static PoleKickManager GetPKM(this Player self)
+    public static PoleKickManager? GetPKM(this Player? self)
     {
         return GetPoleKickManager(self); 
     }
 
-    public static WallClimbManager GetWallClimbManager(this Player self)
+    public static WallClimbManager? GetWallClimbManager(this Player? self)
     {
         return self?.abstractCreature != null && WallClimbManager.TryGetManager(self.abstractCreature, out var WCM) ? WCM : null; 
     }
-    public static WallClimbManager GetWKM(this Player self)
+    public static WallClimbManager? GetWKM(this Player? self)
     {
         return GetWallClimbManager(self); 
     }
     
-    public static BTWPlayerData GetBTWPlayerData(this Player self)
+    public static BTWPlayerData? GetBTWPlayerData(this Player? self)
     {
         return self?.abstractCreature != null 
             && BTWPlayerData.TryGetManager(self.abstractCreature, out var btwPlayerData) ? 
                 btwPlayerData : null; 
     }
-    public static BTWCreatureData GetBTWData(this Creature self)
+    public static BTWCreatureData? GetBTWData(this Creature? self)
     {
         return self?.abstractCreature != null 
             && BTWCreatureData.TryGetManager(self.abstractCreature, out var bTWCreatureData) ? 
                 bTWCreatureData : null; 
     }
-    public static BTWCreatureData GetBTWData(this AbstractCreature self)
+    public static BTWCreatureData? GetBTWData(this AbstractCreature self)
     {
         return BTWCreatureData.TryGetManager(self, out var bTWCreatureData) ? 
                 bTWCreatureData : null; 

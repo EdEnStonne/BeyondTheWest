@@ -4,8 +4,10 @@ namespace BeyondTheWest;
 public class TrailseekerFunc
 {
     public const string TrailseekerID = "Trailseeker";
+    public static SlugcatStats.Name TrailseekerName {get; private set;} = null!;
     public static void ApplyHooks()
     {
+        TrailseekerName = new(TrailseekerID);
         ModifiedTechHooks.ApplyHooks();
         WallClimbManagerHooks.ApplyHooks();
         PoleKickManagerHooks.ApplyHooks();

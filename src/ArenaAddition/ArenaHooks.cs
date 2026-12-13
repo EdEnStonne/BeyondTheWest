@@ -8,8 +8,8 @@ public static class ArenaHookHelper
 {
     public static void ApplyHooks()
     {
-        ArenaLivesHooks.ApplyHooks();
-        ArenaShieldHooks.ApplyHooks();
+        // ArenaLivesHooks.ApplyHooks();
+        // ArenaShieldHooks.ApplyHooks();
         ArenaRegistery.ApplyHooks();
         CompetitiveAddition.ApplyHooks();
         ArenaItemSpawnHooks.ApplyHooks();
@@ -19,7 +19,7 @@ public static class ArenaHookHelper
     }
     public static void ApplyPostHooks()
     {
-        ArenaLivesHooks.ApplyPostHooks();
+        // ArenaLivesHooks.ApplyPostHooks();
         BTWPlugin.Log("ArenaHookHelper ApplyPostHooks Done !");
     }
 }

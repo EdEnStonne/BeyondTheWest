@@ -8,8 +8,10 @@ namespace BeyondTheWest;
 public class CoreFunc
 {
     public const string CoreID = "Core";
+    public static SlugcatStats.Name CoreName {get; private set;} = null!;
     public static void ApplyHooks()
     {
+        CoreName = new(CoreID);
         AbstractEnergyCoreHooks.ApplyHooks();
 
         On.Player.ctor += Player_coreInit;

@@ -26,7 +26,7 @@ public static class MeadowRPCs
     {
         if (OnlineManager.lobby != null && OnlineManager.lobby.isOwner && rpc.from != null)
         {
-            rpc.from.InvokeRPC(BTWVersionChecker_GetVersionInfo, BTWVersionChecker.lobbyBTWVersionData);
+            rpc.from.InvokeRPC(BTWVersionChecker_GetVersionInfo, BTWVersionChecker.lobbyBTWVersionData!);
         }
     }
     [SoftRPCMethod]
@@ -45,9 +45,9 @@ public static class MeadowRPCs
         AbstractCreature abstractPlayer = playerOpo.abstractCreature;
         if (abstractTarget == null || abstractPlayer == null) { return; }
 
-        Player player = abstractPlayer.realizedCreature as Player;
-        Creature target = abstractTarget.realizedCreature;
-        if (player == null || target == null) { return; }
+        Player? player = abstractPlayer.realizedCreature as Player;
+        Creature? target = abstractTarget.realizedCreature;
+        if (player is null || target is null) { return; }
 
         BodyChunk chunkHit = target.mainBodyChunk;
         if (target.bodyChunks.Length > chuckIndex) { chunkHit = target.bodyChunks[chuckIndex]; }
@@ -68,7 +68,7 @@ public static class MeadowRPCs
     public static void Spark_SparkExplosion(RPCEvent rpc, RoomSession onlineRoom, short size, 
         Vector2 position, byte sparks, byte volumeCent, bool underwater, Color color)
     {
-        Room room = onlineRoom?.absroom?.realizedRoom;
+        Room? room = onlineRoom?.absroom?.realizedRoom;
         if (room == null) { return; }
 
         float volume = volumeCent;
@@ -90,7 +90,7 @@ public static class MeadowRPCs
         Room room = abstractRoom.realizedRoom;
 
         ElectricExplosion electricExplosion = new (
-            room, null, pos, lifeTime, rad, 0, 0, 0, null, 0f, backgroundNoiseCent / 100f
+            room, null!, pos, lifeTime, rad, 0, 0, 0, null!, 0f, backgroundNoiseCent / 100f
         );
         room.AddObject(electricExplosion);
 
@@ -102,14 +102,15 @@ public static class MeadowRPCs
         OnlineCreature killTagHolderOc, byte killTagHolderDmgFactorCent, ushort damageCent, ushort stun,
         Color color, bool doSpams)
     {
-        Creature target = targetOc?.abstractCreature?.realizedCreature;
+        Creature? target = targetOc?.abstractCreature?.realizedCreature;
         if (target == null) { return; }
 
-        BodyChunk closestBodyChunk = null;
+        BodyChunk closestBodyChunk;
         if (target.bodyChunks.Length > chuckIndex) { closestBodyChunk = target.bodyChunks[chuckIndex]; }
+        else { closestBodyChunk = target.mainBodyChunk; }
 
-        PhysicalObject sourceObject = sourceOpo?.apo?.realizedObject;
-        Creature killTagHolder = killTagHolderOc?.abstractCreature?.realizedCreature;
+        PhysicalObject? sourceObject = sourceOpo?.apo?.realizedObject;
+        Creature? killTagHolder = killTagHolderOc?.abstractCreature?.realizedCreature;
 
         ElectricExplosion.ShockCreature(
             target, closestBodyChunk, sourceObject, killTagHolder, 
@@ -172,7 +173,7 @@ public static class MeadowRPCs
     public static void Core_GaveOxygenToOthers(RPCEvent rpc, OnlinePhysicalObject playerOpo, OnlinePhysicalObject otherplayerOpo)
     {
         var core = MeadowFunc.GetOnlinePlayerEnergyCore(playerOpo);
-        Player otherPlayer = MeadowFunc.GetPlayerFromOE(otherplayerOpo);
+        Player? otherPlayer = MeadowFunc.GetPlayerFromOE(otherplayerOpo);
         if (core == null || otherPlayer == null) { return; }
         if (core.AEC.active || !core.AEC.isMeadowFakePlayer) { return; }
 
@@ -207,8 +208,8 @@ public static class MeadowRPCs
         if (!ModManager.MSC) { return; }
         if (roomSession?.absroom?.realizedRoom is not Room room) { return; }
 
-        Creature from = fromOc?.abstractCreature?.realizedCreature;
-        Creature target = targetOc?.abstractCreature?.realizedCreature;
+        Creature? from = fromOc?.abstractCreature?.realizedCreature;
+        Creature? target = targetOc?.abstractCreature?.realizedCreature;
 
         LightingArc lightingArc = new (widthCent * 100f, intensityCent * 100f, lifeTime, color)
         {
@@ -287,45 +288,45 @@ public static class MeadowRPCs
         }
         return match;
     }
-    public static void InvokeAllOtherPlayerWithRPC(Delegate del, params object[] args)
+    public static void InvokeAllOtherPlayerWithRPC(Delegate del, params object?[] args)
     {
         foreach (var player in OnlineManager.players)
         {
             if (!player.isMe)
             {
-                player.InvokeRPC(del, args);
+                player.InvokeRPC(del, args!);
             }
         }
     }
-    public static void InvokeAllOtherPlayerWithRPCOnce(Delegate del, params object[] args)
+    public static void InvokeAllOtherPlayerWithRPCOnce(Delegate del, params object?[] args)
     {
         foreach (var player in OnlineManager.players)
         {
             if (!player.isMe)
             {
-                player.InvokeOnceRPC(del, args);
+                player.InvokeOnceRPC(del, args!);
             }
         }
     }
-    public static void InvokeAllOtherPlayerWithRPCInRoom(RoomSession roomSession, Delegate del, params object[] args)
+    public static void InvokeAllOtherPlayerWithRPCInRoom(RoomSession roomSession, Delegate del, params object?[] args)
     {
         if (roomSession is null) { return; }
         foreach (var player in roomSession.participants)
         {
             if (!player.isMe)
             {
-                player.InvokeRPC(del, args);
+                player.InvokeRPC(del, args!);
             }
         }
     }
-    public static void InvokeAllOtherPlayerWithRPCOnceInRoom(RoomSession roomSession, Delegate del, params object[] args)
+    public static void InvokeAllOtherPlayerWithRPCOnceInRoom(RoomSession roomSession, Delegate del, params object?[] args)
     {
         if (roomSession is null) { return; }
         foreach (var player in roomSession.participants)
         {
             if (!player.isMe)
             {
-                player.InvokeOnceRPC(del, args);
+                player.InvokeOnceRPC(del, args!);
             }
         }
     }
