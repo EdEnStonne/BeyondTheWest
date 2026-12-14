@@ -1,6 +1,8 @@
+using System.Linq;
 using BeyondTheWest;
 using BeyondTheWest.MeadowCompat;
 using Menu;
+using static RainMeadow.UI.Components.OnlineSlugcatAbilitiesInterface;
 
 namespace RainMeadow.UI.Components;
 
@@ -130,5 +132,15 @@ public class BTWArenaSettingsPage(Menu.Menu menu, MenuObject owner) : OnlineSlug
             BTWRemix.MeadowArenaDarkFlash.info.description,
             true)
         );
+    }
+    
+    public override void SelectAndCreateBackButtons(SettingsPage? previousSettingPage, bool forceSelectedObject)
+    {
+        AddResetButton();
+
+        BindSettingsButtons(IsActuallyHidden);
+
+        if (forceSelectedObject)
+            menu.selectedObject = elements.FirstOrDefault()?.selectable ?? backButton;
     }
 }
